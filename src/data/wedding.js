@@ -22,7 +22,8 @@ export const RECEPTION_VENUE_MAP = mapsSearch(
   'Hotel Sudarshan Grand, Near Metro Station, RTC X Road, Hyderabad'
 );
 
-// Optional background music file placed in /public (e.g. 'music.mp3').
+// Background music starts when a guest opens the invitation; the nav button mutes it.
+// Optional music file placed in /public (e.g. 'music.mp3').
 // Leave empty to use the built-in, original ambient score generated in the browser.
 // Only use audio you have the rights to.
 export const MUSIC_FILE = '';

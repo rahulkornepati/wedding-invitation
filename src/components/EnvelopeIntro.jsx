@@ -65,14 +65,14 @@ function WaxSeal() {
   );
 }
 
-export default function EnvelopeIntro({ onReveal, onComplete }) {
+export default function EnvelopeIntro({ onOpen, onReveal, onComplete }) {
   const [phase, setPhase] = useState('idle');
   const [ready, setReady] = useState(false);
   const started = useRef(false);
   const timers = useRef([]);
   const buttonRef = useRef(null);
-  const callbacks = useRef({ onReveal, onComplete });
-  callbacks.current = { onReveal, onComplete };
+  const callbacks = useRef({ onOpen, onReveal, onComplete });
+  callbacks.current = { onOpen, onReveal, onComplete };
 
   const schedule = (fn, ms) => timers.current.push(window.setTimeout(fn, ms));
 
@@ -88,6 +88,7 @@ export default function EnvelopeIntro({ onReveal, onComplete }) {
   const open = useCallback(() => {
     if (started.current) return; // guard against repeated clicks / taps
     started.current = true;
+    callbacks.current.onOpen?.(); // inside the tap, so browsers allow music to start
 
     if (prefersReducedMotion()) {
       // Calm cross-fade instead of the cinematic sequence.
@@ -113,6 +114,7 @@ export default function EnvelopeIntro({ onReveal, onComplete }) {
   }, []);
 
   const skip = useCallback(() => {
+    callbacks.current.onOpen?.();
     timers.current.forEach(window.clearTimeout);
     timers.current = [];
     started.current = true;

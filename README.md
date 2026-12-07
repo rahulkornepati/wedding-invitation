@@ -88,7 +88,8 @@ No component code needs to change. The story text in `STORY` is also meant to be
 
 ### Music
 
-The music button never autoplays. Music starts only when a visitor presses it, and it offers play/pause and mute.
+Music starts when a guest opens the invitation (taps the seal or "Skip intro"); guests who arrive on a section link hear it after their first tap.
+The speaker button in the top bar mutes it, with a short "Tap to mute" hint the first time. A guest's mute choice is remembered on their device.
 By default it plays an **original ambient hymn-like score generated live in the browser** (Web Audio API),
 so there is no audio file and no licensing concern.
 
@@ -138,7 +139,7 @@ I tested at desktop (800×600), tablet (768×1024) and mobile (375×812):
 - [x] Countdown shows `00:00:00:00` and a closing message after the wedding starts, and never goes negative
 - [x] Both "Get Directions" buttons open the correct Google Maps search in a new tab
 - [x] "Add Wedding to Calendar" downloads a valid `.ics` (CRLF, folded lines, 04:45Z → 08:30Z)
-- [x] Music play / pause / mute work
+- [x] Music starts on opening the invitation; the speaker button mutes and unmutes it, and muting is remembered
 - [x] No console errors, no horizontal scrolling on mobile, all assets load from relative paths
 - [x] Deep links (`#countdown`) skip the envelope and land on the section
 

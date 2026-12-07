@@ -1,114 +1,46 @@
 import { useEffect, useRef, useState } from 'react';
-import { Music, Pause, Volume2, VolumeX } from 'lucide-react';
-import { AmbientSynth } from '../lib/ambientSynth.js';
-import { MUSIC_FILE } from '../data/wedding.js';
+import { Volume2, VolumeX } from 'lucide-react';
+import { getMusicState, subscribeMusic, toggleMusic } from '../lib/music.js';
 
-// Optional background music. Never autoplays: it starts only when the visitor
-// presses play. Uses MUSIC_FILE from /public when configured (falling back to
-// the built-in score if the file is missing), otherwise an original ambient
-// score synthesised in the browser.
-export default function MusicPlayer() {
-  const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(false);
-  const [available, setAvailable] = useState(true);
-  const engine = useRef(null);
+// Nav button for the background music, which starts when the guest opens the
+// invitation (see lib/music.js). One tap mutes it, another brings it back.
+export default function MusicPlayer({ ready = true }) {
+  const [music, setMusic] = useState(getMusicState);
+  const [hint, setHint] = useState(false);
+  const hinted = useRef(false);
 
+  useEffect(() => subscribeMusic(setMusic), []);
+
+  // Once the site is on screen and music is playing, briefly point out the
+  // mute button (only the first time).
   useEffect(() => {
-    if (!MUSIC_FILE && !AmbientSynth.isSupported()) setAvailable(false);
-    return () => {
-      const e = engine.current;
-      if (!e) return;
-      if (e.kind === 'file') e.audio.pause();
-      else e.synth.ctx?.close();
-    };
-  }, []);
+    if (!ready || !music.playing || hinted.current) return undefined;
+    hinted.current = true;
+    setHint(true);
+    const t = window.setTimeout(() => setHint(false), 5000);
+    return () => window.clearTimeout(t);
+  }, [ready, music.playing]);
 
-  const getEngine = () => {
-    if (engine.current) return engine.current;
-    if (MUSIC_FILE) {
-      const audio = new Audio(`${import.meta.env.BASE_URL}${MUSIC_FILE}`);
-      audio.loop = true;
-      audio.volume = 0.55;
-      engine.current = { kind: 'file', audio };
-    } else {
-      engine.current = { kind: 'synth', synth: new AmbientSynth() };
-    }
-    return engine.current;
-  };
+  if (!music.available) return null;
 
-  const toggle = async () => {
-    const e = getEngine();
-    if (playing) {
-      if (e.kind === 'file') e.audio.pause();
-      else e.synth.pause();
-      setPlaying(false);
-      return;
-    }
-    try {
-      if (e.kind === 'file') {
-        await e.audio.play();
-      } else {
-        await e.synth.play();
-        e.synth.setMuted(muted);
-      }
-      setPlaying(true);
-    } catch {
-      // Missing/blocked audio file: fall back to the built-in score once.
-      if (e.kind === 'file' && AmbientSynth.isSupported()) {
-        engine.current = { kind: 'synth', synth: new AmbientSynth() };
-        await engine.current.synth.play();
-        setPlaying(true);
-      } else {
-        setAvailable(false);
-      }
-    }
-  };
-
-  const toggleMute = () => {
-    const next = !muted;
-    setMuted(next);
-    const e = engine.current;
-    if (!e) return;
-    if (e.kind === 'file') e.audio.muted = next;
-    else e.synth.setMuted(next);
-  };
-
-  if (!available) return null;
-
+  const audible = music.playing;
   return (
-    <div className={`music ${playing ? 'is-playing' : ''}`}>
-      {playing && (
-        <button
-          type="button"
-          className="music__btn music__btn--mute"
-          onClick={toggleMute}
-          aria-pressed={muted}
-          aria-label={muted ? 'Unmute music' : 'Mute music'}
-          title={muted ? 'Unmute' : 'Mute'}
-        >
-          {muted ? <VolumeX size={16} strokeWidth={1.3} /> : <Volume2 size={16} strokeWidth={1.3} />}
-        </button>
-      )}
+    <div className={`music ${audible ? 'is-playing' : ''}`}>
+      <span className={`music__hint ${hint && audible ? 'is-shown' : ''}`} aria-hidden="true">
+        Tap to mute
+      </span>
       <button
         type="button"
         className="music__btn"
-        onClick={toggle}
-        aria-pressed={playing}
-        aria-label={playing ? 'Pause background music' : 'Play background music'}
-        title={playing ? 'Pause music' : 'Play music'}
+        onClick={() => {
+          setHint(false);
+          toggleMusic();
+        }}
+        aria-pressed={!audible}
+        aria-label={audible ? 'Mute music' : 'Turn music on'}
+        title={audible ? 'Mute music' : 'Turn music on'}
       >
-        {playing ? (
-          <>
-            <span className="music__bars" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
-            <Pause className="music__pause" size={14} strokeWidth={1.4} />
-          </>
-        ) : (
-          <Music size={16} strokeWidth={1.3} />
-        )}
+        {audible ? <Volume2 size={18} strokeWidth={1.3} /> : <VolumeX size={18} strokeWidth={1.3} />}
       </button>
     </div>
   );
