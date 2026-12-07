@@ -1,0 +1,490 @@
+/* ==========================================================================
+   Envelope intro: cinematic opening sequence
+   Geometry is driven by two custom properties on .env-stage:
+     --w  envelope width   (fits narrow phones, short landscape screens, desktops)
+     --h  envelope height  (classic 25:16 envelope proportion)
+   ========================================================================== */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.intro-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 50% 38%, #fcf6ef 0%, #f6e7db 46%, #efd8c6 100%);
+  transition: opacity 1.7s var(--ease-lux);
+}
+
+.intro-bloom {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 150vmax;
+  height: 150vmax;
+  translate: -50% -50%;
+  background: radial-gradient(circle, rgba(255, 250, 242, 0.95) 0%, rgba(255, 246, 236, 0) 32%);
+  animation: bloom 2.4s var(--ease-lux) both, breathe 9s 2.4s ease-in-out infinite alternate;
+}
+
+.intro-mote {
+  position: absolute;
+  left: calc(8% + var(--i) * 6.4%);
+  bottom: -10px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0;
+  animation: mote calc(14s + var(--i) * 0.9s) calc(var(--i) * -1.7s) linear infinite;
+}
+.intro-mote:nth-child(3n) { width: 2px; height: 2px; }
+.intro-mote:nth-child(4n) { left: calc(4% + var(--i) * 6.9%); }
+
+.env-scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+/* ----- Titles around the envelope -------------------------------------- */
+
+.intro-title,
+.intro-hint {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  margin: 0;
+  white-space: nowrap;
+  transition: opacity 0.9s var(--ease-lux), transform 0.9s var(--ease-lux);
+}
+
+.intro-title {
+  bottom: calc(100% + clamp(28px, 6vh, 56px));
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--f-display);
+  font-size: clamp(0.95rem, 2.6vw, 1.15rem);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  animation: fadeDown 1.6s 0.5s var(--ease-lux) both;
+}
+
+.intro-title__rule {
+  width: clamp(22px, 6vw, 48px);
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.intro-hint {
+  top: calc(100% + clamp(30px, 6vh, 56px));
+  font-family: var(--f-sans);
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--charcoal);
+  opacity: 0;
+}
+.intro.is-ready .intro-hint {
+  opacity: 1;
+  animation: hintBreathe 3.2s ease-in-out infinite;
+}
+
+.intro.is-seal .intro-title,
+.intro.is-seal .intro-hint,
+.intro.is-skip .intro-title,
+.intro.is-skip .intro-hint {
+  opacity: 0;
+  animation: none;
+  transform: translateY(-6px);
+}
+
+.intro-skip {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  font-family: var(--f-sans);
+  font-size: 0.7rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--charcoal);
+  cursor: pointer;
+  opacity: 0;
+  animation: fadeIn 1s 1.2s var(--ease-lux) forwards;
+  transition: color 0.3s, opacity 0.6s;
+}
+.intro-skip span { transition: transform 0.35s var(--ease-lux); }
+.intro-skip:hover { color: var(--burgundy); }
+.intro-skip:hover span { transform: translateX(4px); }
+.intro-skip:focus-visible { outline: 1px solid var(--burgundy); outline-offset: 2px; }
+.intro.is-expand .intro-skip,
+.intro.is-skip .intro-skip { opacity: 0 !important; pointer-events: none; animation: none; }
+
+/* ----- Stage ------------------------------------------------------------- */
+
+.env-stage {
+  --w: min(84vw, 520px, 60vh);
+  --h: calc(var(--w) * 0.64);
+  position: relative;
+  display: block;
+  width: var(--w);
+  height: var(--h);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  translate: 0 0;
+  animation: envAppear 2.1s var(--ease-lux) both;
+  transition: translate 0.6s var(--ease-lux);
+  -webkit-tap-highlight-color: transparent;
+}
+.env-stage:disabled { cursor: default; }
+.env-stage:not(:disabled):hover { translate: 0 -4px; }
+.env-stage:focus-visible { outline: none; }
+.env-stage:focus-visible .env-back {
+  box-shadow: 0 0 0 1px var(--cream), 0 0 0 3px var(--burgundy);
+}
+
+.env-stage span { display: block; }
+
+.env-float {
+  position: absolute;
+  inset: 0;
+  perspective: 1500px;
+  perspective-origin: 50% 0%;
+  animation: float 6.5s 2.1s ease-in-out infinite;
+}
+.intro.is-seal .env-float,
+.intro.is-skip .env-float { animation-play-state: paused; }
+
+.env-shadow,
+.env-back,
+.env-pocket,
+.env-flap,
+.env-card,
+.env-seal,
+.env-glow {
+  position: absolute;
+}
+
+.env-shadow {
+  left: 4%;
+  right: 4%;
+  bottom: -12%;
+  height: 22%;
+  background: radial-gradient(ellipse at center, rgba(73, 54, 46, 0.26) 0%, rgba(73, 54, 46, 0) 70%);
+  filter: blur(5px);
+  z-index: 0;
+}
+
+.env-glow {
+  inset: -30% -20%;
+  background: radial-gradient(ellipse at center, rgba(214, 186, 146, 0.55) 0%, rgba(214, 186, 146, 0) 60%);
+  opacity: 0;
+  z-index: 0;
+  transition: opacity 2s var(--ease-lux);
+}
+
+.env-back {
+  inset: 0;
+  z-index: 1;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(45deg, rgba(185, 154, 117, 0.16) 0 1px, transparent 1px 10px),
+    linear-gradient(180deg, #e6c8b4 0%, #edd6c5 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(185, 154, 117, 0.35),
+    0 26px 50px -26px rgba(73, 54, 46, 0.45),
+    0 8px 18px -10px rgba(73, 54, 46, 0.2);
+}
+
+/* ----- Invitation card -------------------------------------------------- */
+
+.env-card {
+  left: 4.5%;
+  width: 91%;
+  top: 7%;
+  height: 88%;
+  z-index: 2;
+  border-radius: 3px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, #fffdf9 0%, var(--cream) 60%, #fbf0e4 100%);
+  box-shadow: 0 2px 6px rgba(73, 54, 46, 0.08);
+  overflow: hidden;
+  will-change: transform;
+}
+
+.env-card::after {
+  content: '';
+  position: absolute;
+  inset: -20% -60%;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 236, 200, 0.55) 50%, transparent 62%);
+  transform: translateX(-70%);
+  pointer-events: none;
+}
+
+.env-card__frame {
+  position: absolute;
+  inset: 6.5% 5%;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--w) * 0.014);
+  border: 1px solid rgba(185, 154, 117, 0.75);
+  outline: 1px solid rgba(185, 154, 117, 0.35);
+  outline-offset: calc(var(--w) * -0.012);
+  color: var(--gold);
+  text-align: center;
+}
+
+.env-card__cross { width: calc(var(--w) * 0.03); height: auto; }
+
+.env-card__names {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: calc(var(--w) * 0.062);
+  line-height: 1.08;
+  color: var(--burgundy);
+}
+.env-card__amp {
+  font-size: 0.7em;
+  color: var(--gold-deep);
+  margin: calc(var(--w) * 0.004) 0;
+}
+
+.env-card__rule {
+  width: calc(var(--w) * 0.12);
+  height: 1px;
+  background: var(--gold);
+  opacity: 0.7;
+}
+
+.env-card__date {
+  font-family: var(--f-sans);
+  font-size: max(9px, calc(var(--w) * 0.019));
+  letter-spacing: 0.32em;
+  color: var(--charcoal);
+}
+
+/* ----- Front pocket ------------------------------------------------------ */
+
+.env-pocket {
+  inset: 0;
+  z-index: 3;
+  border-radius: 6px;
+  overflow: hidden;
+  filter: drop-shadow(0 -1px 1px rgba(73, 54, 46, 0.06));
+}
+.env-pocket svg,
+.env-flap svg { display: block; width: 100%; height: 100%; }
+
+/* ----- Flap -------------------------------------------------------------- */
+
+.env-flap {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 60%;
+  z-index: 4;
+  transform-origin: 50% 0;
+  transform: rotateX(0deg);
+  filter: drop-shadow(0 5px 6px rgba(73, 54, 46, 0.16));
+  will-change: transform;
+}
+.flap-liner { opacity: 0; }
+
+/* ----- Wax seal ---------------------------------------------------------- */
+
+.env-seal {
+  width: calc(var(--w) * 0.155);
+  height: calc(var(--w) * 0.155);
+  left: 50%;
+  top: calc(var(--h) * 0.555 - var(--w) * 0.0775);
+  translate: -50% 0;
+  z-index: 6;
+  filter: drop-shadow(0 3px 4px rgba(62, 15, 28, 0.35));
+  transition: filter 0.4s var(--ease-lux), scale 0.4s var(--ease-lux);
+}
+.env-stage:not(:disabled):hover .env-seal { scale: 1.04; filter: drop-shadow(0 5px 7px rgba(62, 15, 28, 0.4)); }
+
+.seal-svg { display: block; width: 100%; height: 100%; }
+
+.seal-half {
+  position: absolute !important;
+  inset: 0;
+  transition:
+    transform 1.1s cubic-bezier(0.45, 0, 0.55, 1),
+    opacity 0.8s 0.25s var(--ease-lux);
+}
+.seal-half--l { clip-path: polygon(0 0, 53% 0, 46% 28%, 56% 52%, 46% 76%, 52% 100%, 0 100%); }
+.seal-half--r { clip-path: polygon(53% 0, 100% 0, 100% 100%, 52% 100%, 46% 76%, 56% 52%, 46% 28%); }
+
+.seal-glint {
+  position: absolute !important;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.seal-glint::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 226, 180, 0.75) 50%, transparent 60%);
+  transform: translateX(-80%);
+  animation: glint 5.5s 1.6s var(--ease-lux) infinite;
+  mix-blend-mode: screen;
+}
+
+/* ==========================================================================
+   Phases (classes accumulate: is-seal is-flap is-rise is-present is-expand)
+   ========================================================================== */
+
+/* 1 · Seal breaks */
+.intro.is-seal .seal-glint { opacity: 0; }
+.intro.is-seal .seal-half--l { transform: translate(-22%, 55%) rotate(-28deg); opacity: 0; }
+.intro.is-seal .seal-half--r { transform: translate(22%, 60%) rotate(24deg); opacity: 0; }
+
+/* 2 · Flap rotates open, revealing the lined interior */
+.intro.is-flap .env-flap {
+  transform: rotateX(180deg);
+  transition: transform 1.6s cubic-bezier(0.6, 0, 0.3, 1);
+}
+.intro.is-flap .flap-liner { opacity: 1; transition: opacity 0.05s 0.78s; }
+.intro.is-flap .flap-line { opacity: 0.4; transition: opacity 0.05s 0.78s; }
+
+/* 3 · The card rises out while the envelope settles lower */
+.intro.is-rise .env-flap { z-index: 1; }
+.intro.is-rise .env-back,
+.intro.is-rise .env-pocket,
+.intro.is-rise .env-shadow {
+  transform: translateY(calc(var(--h) * 0.28));
+  transition: transform 2.2s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.intro.is-rise .env-flap {
+  transform: translateY(calc(var(--h) * 0.28)) rotateX(180deg);
+  transition: transform 2.2s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.intro.is-rise .env-card {
+  transform: translateY(calc(var(--h) * -0.7));
+  box-shadow: 0 18px 40px -18px rgba(73, 54, 46, 0.35), 0 4px 10px rgba(73, 54, 46, 0.08);
+  transition: transform 2.2s 0.12s cubic-bezier(0.65, 0, 0.35, 1), box-shadow 2s;
+}
+
+/* 4 · The envelope sinks away; the card takes centre stage with a golden light */
+.intro.is-present .env-card {
+  z-index: 10;
+  transform: translateY(calc(var(--h) * -0.01)) scale(1.14);
+  box-shadow: 0 30px 70px -28px rgba(73, 54, 46, 0.45), 0 6px 16px rgba(73, 54, 46, 0.08);
+  transition: transform 2s cubic-bezier(0.33, 0, 0.2, 1), box-shadow 2s;
+}
+.intro.is-present .env-card::after {
+  transform: translateX(70%);
+  transition: transform 2.4s 0.6s cubic-bezier(0.45, 0, 0.25, 1);
+}
+.intro.is-present .env-glow { opacity: 1; }
+.intro.is-present .env-back,
+.intro.is-present .env-pocket,
+.intro.is-present .env-shadow {
+  transform: translateY(calc(var(--h) * 1.05));
+  opacity: 0;
+  transition: transform 1.7s cubic-bezier(0.55, 0, 0.75, 0.3), opacity 1.2s 0.35s var(--ease-lux);
+}
+.intro.is-present .env-flap {
+  transform: translateY(calc(var(--h) * 1.05)) rotateX(180deg);
+  opacity: 0;
+  transition: transform 1.7s cubic-bezier(0.55, 0, 0.75, 0.3), opacity 1.2s 0.35s var(--ease-lux);
+}
+
+/* 5 · The card blooms outward and the website is revealed beneath */
+.intro.is-expand { pointer-events: none; }
+.intro.is-expand .intro-bg { opacity: 0; }
+.intro.is-expand .env-glow { opacity: 0; transition-duration: 1s; }
+.intro.is-expand .env-card {
+  transform: translateY(calc(var(--h) * -0.01)) scale(2.3);
+  opacity: 0;
+  transition: transform 1.7s cubic-bezier(0.6, 0, 0.35, 1), opacity 1.2s 0.35s var(--ease-lux);
+}
+
+/* Skip: one graceful fade */
+.intro.is-skip { pointer-events: none; opacity: 0; transition: opacity 0.7s var(--ease-lux); }
+
+/* ----- Keyframes --------------------------------------------------------- */
+
+@keyframes envAppear {
+  from { opacity: 0; transform: scale(0.93) translateY(14px); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes bloom {
+  from { opacity: 0; scale: 0.6; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes breathe {
+  from { opacity: 1; }
+  to { opacity: 0.6; }
+}
+@keyframes glint {
+  0% { transform: translateX(-80%); }
+  30%, 100% { transform: translateX(80%); }
+}
+@keyframes mote {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 0.45; }
+  85% { opacity: 0.3; }
+  100% { transform: translateY(-105vh) translateX(18px); opacity: 0; }
+}
+@keyframes hintBreathe {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 0.4; }
+}
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fadeIn { to { opacity: 1; } }
+
+/* ----- Reduced motion: calm cross-fade, no travel ------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .intro *,
+  .intro *::before,
+  .intro *::after {
+    animation: none !important;
+  }
+  .intro-title, .env-stage, .intro-skip { opacity: 1 !important; }
+  .intro-mote { display: none; }
+  .intro .env-card,
+  .intro .env-back,
+  .intro .env-pocket,
+  .intro .env-flap,
+  .intro .env-shadow,
+  .intro .env-seal {
+    transition-property: opacity !important;
+    transition-duration: 0.8s !important;
+    transition-delay: 0s !important;
+  }
+  .intro.is-present .env-seal { opacity: 0; }
+}
