@@ -10,14 +10,17 @@ function Portrait({ portrait, delay }) {
     <figure className={`portrait portrait--${portrait.key}`} data-reveal style={{ '--d': delay }}>
       <div className="portrait__frame">
         <div className="portrait__media">
-          <img
-            src={asset(portrait.src)}
-            alt={portrait.alt}
-            width="400"
-            height="500"
-            loading="lazy"
-            decoding="async"
-          />
+          <Cross className="portrait__cross" size={14} strokeWidth={0.8} />
+          <div className="portrait__photo">
+            <img
+              src={asset(portrait.src)}
+              alt={portrait.alt}
+              width="400"
+              height="600"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
         </div>
       </div>
       <figcaption className="portrait__caption">

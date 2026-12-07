@@ -77,10 +77,10 @@ All navigation uses in-page section anchors, so there are no client-side routes 
 
 ### Our Story portraits
 
-The bride and groom portraits are **temporary illustrations** (`public/images/bride.svg` and `groom.svg`), not photographs.
-To use real photos:
+The bride and groom portraits are photos in `public/images/bride.jpg` and `groom.jpg`.
+To replace them with other (for example higher-resolution) photos:
 
-1. Put the two photos in `public/images/`, e.g. `bride.jpg` and `groom.jpg`. A 4:5 portrait (about 800 × 1000 px, under ~250 KB each) fits the arched frame best.
+1. Put the two photos in `public/images/`, e.g. `bride.jpg` and `groom.jpg`. A 2:3 portrait (about 800 × 1200 px, under ~250 KB each) fits the arched frame best.
 2. In `src/data/story.js`, change each `src` (e.g. `'images/bride.jpg'`) and update the `alt` text to describe the photo.
 3. Run `npm run build`. Keep the `images` folder next to `dist/index.html` if you copy the site anywhere.
 

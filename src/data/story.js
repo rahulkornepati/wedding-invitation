@@ -23,21 +23,21 @@ export const STORY = {
 };
 
 // Portraits live in /public/images. To use real photographs, drop the files in
-// public/images/ and change `src` below (e.g. 'images/bride.jpg'). A 4:5
-// portrait (for example 800 × 1000 px, under ~250 KB) fits the frame best.
+// public/images/ and change `src` below (e.g. 'images/bride.jpg'). A 2:3
+// portrait (for example 800 × 1200 px, under ~250 KB) fits the frame best.
 export const PORTRAITS = [
   {
     key: 'bride',
     role: 'The Bride',
     name: 'Kornepati Sowmya',
-    src: 'images/bride.svg',
-    alt: 'Illustrated portrait of the bride, Kornepati Sowmya, in a white gown and veil holding a bouquet',
+    src: 'images/bride.jpg',
+    alt: 'Portrait of the bride, Kornepati Sowmya, smiling in a lace bridal gown, veil and tiara',
   },
   {
     key: 'groom',
     role: 'The Groom',
     name: 'Makke Prabhu Prudhvi Raj',
-    src: 'images/groom.svg',
-    alt: 'Illustrated portrait of the groom, Makke Prabhu Prudhvi Raj, in a dark suit with a burgundy tie and boutonnière',
+    src: 'images/groom.jpg',
+    alt: 'Portrait of the groom, Makke Prabhu Prudhvi Raj, smiling in a charcoal suit with a burgundy tie',
   },
 ];
