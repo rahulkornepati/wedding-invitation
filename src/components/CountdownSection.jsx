@@ -105,7 +105,8 @@ export default function CountdownSection() {
               <span className="closing__named">
                 <span ref={fatherName}>Yashaiah Kornepati</span>
                 <MatchWidth targetRef={fatherName} className="closing__designation">
-                  (Superintendent, Industrial Tribunal II, Hyderabad)
+                  <span className="closing__designation-line">(Superintendent, Industrial Tribunal II,</span>
+                  <span className="closing__designation-line">Hyderabad)</span>
                 </MatchWidth>
               </span>
             </span>
