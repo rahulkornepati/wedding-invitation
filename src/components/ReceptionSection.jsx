@@ -5,7 +5,7 @@ import { RouteIllustration } from './Ornaments.jsx';
 import { RECEPTION_VENUE_MAP } from '../data/wedding.js';
 
 const DETAILS = [
-  { icon: CalendarDays, label: 'Reception', lines: ['On Friday 18th', 'December 2026', 'from 7:30 p.m.'] },
+  { icon: CalendarDays, label: 'Reception', strong: true, lines: ['On Friday 18th', 'December 2026', 'from 7:30 p.m.'] },
   {
     icon: MapPin,
     label: 'Venue',
@@ -16,7 +16,7 @@ const DETAILS = [
     label: 'To be Organised by',
     lines: ['Rev. M. Kranthi Kishore Garu,', 'Rev. V.A. Thomas Garu', 'Satya Suvartha Sangham,'],
   },
-  { icon: Clock, label: 'Dinner', lines: ['from 8-00 p.m.'] },
+  { icon: Clock, label: 'Dinner', strong: true, lines: ['from 8-00 p.m.'] },
 ];
 
 export default function ReceptionSection() {

@@ -2,7 +2,8 @@ import { Fragment } from 'react';
 import { CalendarDays, Clock, Navigation } from 'lucide-react';
 
 // Shared layout for the ceremony and reception cards: a date panel beside a
-// list of details whose text is reproduced exactly, line by line.
+// list of details whose text is reproduced exactly, line by line. Details
+// marked `strong` (dates and times) are shown in bold.
 export default function EventCard({ variant = 'day', panel, details, mapUrl, mapLabel }) {
   return (
     <article className={`event event--${variant}`} data-reveal>
@@ -23,14 +24,14 @@ export default function EventCard({ variant = 'day', panel, details, mapUrl, map
 
       <div className="event__body">
         <dl className="event__details">
-          {details.map(({ icon: Icon, label, lines }, i) => (
+          {details.map(({ icon: Icon, label, lines, strong }, i) => (
             <div className="detail" key={label} data-reveal style={{ '--d': `${0.08 * i + 0.1}s` }}>
               <span className="detail__icon" aria-hidden="true">
                 <Icon />
               </span>
               <div className="detail__text">
                 <dt className="detail__label">{label}</dt>
-                <dd className="detail__value">
+                <dd className={`detail__value${strong ? ' detail__value--strong' : ''}`}>
                   {lines.map((line, j) => (
                     <Fragment key={j}>
                       {j > 0 && <br />}

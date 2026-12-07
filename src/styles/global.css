@@ -1202,6 +1202,7 @@ section:focus { outline: none; }
   line-height: 1.45;
   color: var(--brown);
 }
+.detail__value--strong { font-weight: 700; }
 
 .event__actions { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px; }
 

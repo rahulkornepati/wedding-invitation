@@ -7,14 +7,14 @@ import { WEDDING_VENUE_MAP } from '../data/wedding.js';
 const CrossIcon = () => <Cross size={20} strokeWidth={1.1} />;
 
 const DETAILS = [
-  { icon: Calendar, label: 'Marriage', lines: ['On Wednesday 16th', 'December 2026', 'at 10-15 a.m.'] },
+  { icon: Calendar, label: 'Marriage', strong: true, lines: ['On Wednesday 16th', 'December 2026', 'at 10-15 a.m.'] },
   { icon: MapPin, label: 'Venue', lines: ['Shubham Function Hall,', 'Prakash Nagar,', 'Narasaraopet'] },
   {
     icon: CrossIcon,
     label: 'To be Solemnized by',
     lines: ['Lt. Col. Gera Thomas Garu,', 'Salvation Army,', 'Divisional Commander, Tenali.'],
   },
-  { icon: UtensilsCrossed, label: 'Lunch', lines: ['from 12-00 p.m.'] },
+  { icon: UtensilsCrossed, label: 'Lunch', strong: true, lines: ['from 12-00 p.m.'] },
 ];
 
 export default function WeddingSection() {
