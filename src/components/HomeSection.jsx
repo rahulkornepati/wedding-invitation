@@ -67,26 +67,18 @@ export default function HomeSection({ onNavigate }) {
           <span className="hero__time">10:15 AM</span>
         </div>
 
-        <div className="hero__actions hero-anim" style={{ '--d': '1.4s' }}>
-          <a href="#invitation" className="btn btn--solid" onClick={(e) => { e.preventDefault(); onNavigate('invitation'); }}>
-            View Invitation
-          </a>
-          <a href="#countdown" className="btn" onClick={(e) => { e.preventDefault(); onNavigate('countdown'); }}>
-            Countdown
-          </a>
-        </div>
+        <a
+          href="#our-story"
+          className="hero__scroll hero-anim"
+          style={{ '--d': '1.4s' }}
+          onClick={(e) => { e.preventDefault(); onNavigate('our-story'); }}
+        >
+          <span className="hero__scroll-icon" aria-hidden="true">
+            <ChevronDown size={18} strokeWidth={1.3} />
+          </span>
+          <span className="hero__scroll-text">Scroll down</span>
+        </a>
       </div>
-
-      <a
-        href="#invitation"
-        className="hero__scroll hero-anim"
-        style={{ '--d': '1.8s' }}
-        onClick={(e) => { e.preventDefault(); onNavigate('invitation'); }}
-        aria-label="Scroll to the invitation"
-      >
-        <span className="hero__scroll-line" />
-        <ChevronDown size={16} strokeWidth={1.25} />
-      </a>
     </section>
   );
 }
